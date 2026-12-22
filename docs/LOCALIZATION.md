@@ -21,6 +21,8 @@ sowie die Quellversion, auf deren Grundlage die jeweilige Übersetzung freigegeb
 wurde. Aktualisiere nach Änderungen am englischen Text `sourceHashes`.
 `approvedSourceHashes` darfst du nur aktualisieren, wenn die Zielübersetzung
 geprüft wurde oder die Änderung ein Tippfehler ohne Bedeutungsänderung korrigiert.
+Beides übernimmt `python tools/update_locale_lock.py`; mit `--approve` werden
+geprüfte Übersetzungen zugleich freigegeben.
 `tests/test_i18n_catalogs.py` prüft Katalogschema, Übereinstimmung der Sprachen
 und Lock-Hashes; der Frontend-Syntaxcheck prüft, ob sich das JavaScript parsen lässt.
 
