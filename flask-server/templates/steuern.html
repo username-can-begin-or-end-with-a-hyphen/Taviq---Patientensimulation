@@ -63,12 +63,13 @@
             <strong id="runtime">00:00</strong>
         </div>
         <div class="runtime-metric runtime-clock-metric">
-            <span class="panel-label">Lokale Uhrzeit</span>
+            <span class="panel-label" data-i18n-key="instructor.content.localTime">Lokale Uhrzeit</span>
             <strong id="localTime">--:--:--</strong>
             {% if session_id and session_role == "instructor" %}
             <div class="monitor-connection-panel monitor-connection-copy"
                  id="monitorConnectionPanel"
                  role="group" aria-label="Verbindungsstatus des Patientenmonitors"
+                 data-i18n-aria-label="instructor.content.monitorConnectionStatus"
                  aria-live="polite">
                 <strong>Monitor</strong>
                 <button type="button" class="monitor-status-action"
@@ -129,7 +130,7 @@
             </div>
 
             <small class="monitor-preview">
-                <span>Anzeige am Monitor:</span>
+                <span data-i18n-key="instructor.content.monitorPreviewLabel">Anzeige am Monitor:</span>
                 <span id="monitorHrValue">ausgeblendet</span>
             </small>
             <input type="range" id="hrSlider" min="0" max="250" value="80">
@@ -194,7 +195,7 @@
             </div>
 
             <small class="monitor-preview">
-                <span>Anzeige am Monitor:</span>
+                <span data-i18n-key="instructor.content.monitorPreviewLabel">Anzeige am Monitor:</span>
                 <span id="monitorBpValue">ausgeblendet</span>
             </small>
             <div class="bp-sliders">
@@ -245,7 +246,7 @@
             </div>
 
             <small class="monitor-preview">
-                <span>Anzeige am Monitor:</span>
+                <span data-i18n-key="instructor.content.monitorPreviewLabel">Anzeige am Monitor:</span>
                 <span id="monitorAfValue">ausgeblendet</span>
             </small>
             <input type="range" id="afSlider" min="0" max="60" value="16">
@@ -291,7 +292,7 @@
             </div>
 
             <small class="monitor-preview">
-                <span>Anzeige am Monitor:</span>
+                <span data-i18n-key="instructor.content.monitorPreviewLabel">Anzeige am Monitor:</span>
                 <span id="monitorCo2Value">ausgeblendet</span>
             </small>
             <input type="range" id="co2Slider" min="0" max="100" value="35">
@@ -347,7 +348,7 @@
             </div>
 
             <small class="monitor-preview">
-                <span>Anzeige am Monitor:</span>
+                <span data-i18n-key="instructor.content.monitorPreviewLabel">Anzeige am Monitor:</span>
                 <span id="monitorSpo2Value">ausgeblendet</span>
             </small>
             <input type="range" id="spo2Slider" min="0" max="100" value="98">
@@ -559,11 +560,11 @@
 
     <!-- ALARMIERUNGSMODAL -->
     <div id="alarmModal" class="alarm-modal">
-        <div class="alarm-modal-content">
+        <div class="alarm-modal-content" role="dialog" aria-modal="true" aria-labelledby="alarmModalTitle">
 
             <div class="alarm-modal-header">
                 <div>
-                    <h2 data-i18n-key="instructor.content.alert">Alarmierung</h2>
+                    <h2 id="alarmModalTitle" data-i18n-key="instructor.content.alert">Alarmierung</h2>
                     <p data-i18n-key="instructor.form.enterIncidentInformation">Einsatzinformationen eingeben</p>
                 </div>
 
@@ -631,11 +632,11 @@
 
 <div id="ecgPathologyModal" class="ecg-pathology-modal">
 
-    <div class="ecg-pathology-window">
+    <div class="ecg-pathology-window" role="dialog" aria-modal="true" aria-labelledby="ecgPathologyTitle">
 
         <div class="ecg-pathology-header">
             <div>
-                <h2 data-i18n-key="home.content.ecgPathologies">EKG-Pathologien</h2>
+                <h2 id="ecgPathologyTitle" data-i18n-key="home.content.ecgPathologies">EKG-Pathologien</h2>
                 <p data-i18n-key="instructor.form.selectAndCombineEcgChanges">EKG-Veränderungen auswählen und kombinieren</p>
             </div>
 

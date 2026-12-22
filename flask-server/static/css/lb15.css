@@ -3004,3 +3004,19 @@ body:has(.lb15-page) main.container {
 @media (max-width: 520px) {
     .simulation-pause-dialog { padding: 26px 20px; }
 }
+
+/* Sichtbarer Tastaturfokus; .lb15-button entfernt den Standardrahmen. */
+.lb15-button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+/* Alarme bleiben farblich erkennbar, blinken und wackeln aber nicht. */
+@media (prefers-reduced-motion: reduce) {
+    .monitor-alarm-banner,
+    .shock-instruction,
+    .pager-status,
+    .pager-icon {
+        animation: none !important;
+    }
+}

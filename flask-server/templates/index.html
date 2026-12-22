@@ -235,11 +235,11 @@
 
 <div class="modal-overlay" id="create-modal">
 
-    <div class="custom-modal">
+    <div class="custom-modal" role="dialog" aria-modal="true" aria-labelledby="create-modal-title">
 
         <div class="modal-header">
             <div>
-                <h3 data-i18n-key="home.content.createANewSimulation">Neue Simulation erstellen</h3>
+                <h3 id="create-modal-title" data-i18n-key="home.content.createANewSimulation">Neue Simulation erstellen</h3>
                 <p data-i18n-key="home.content.createANewSimulationRoom">Erstelle einen neuen Simulationsraum.</p>
             </div>
 
@@ -300,8 +300,8 @@
             </div>
 
             <div class="form-group">
-                <label for="session-description" data-i18n-key="home.content.description">
-                    Beschreibung
+                <label for="session-description">
+                    <span data-i18n-key="home.content.description">Beschreibung</span>
                     <span class="optional-label" data-i18n-key="home.form.optional">Optional</span>
                 </label>
 
@@ -333,7 +333,7 @@
                 </button>
 
                 <button type="submit" class="btn-create">
-                    <i class="bi bi-plus-lg"></i>
+                    <i data-lucide="plus" aria-hidden="true"></i>
                     <span data-i18n-key="common.content.create">Erstellen</span>
                 </button>
             </div>
@@ -379,18 +379,18 @@
 
 <div class="modal-overlay" id="role-modal">
 
-    <div class="custom-modal role-modal">
+    <div class="custom-modal role-modal" role="dialog" aria-modal="true" aria-labelledby="role-modal-title">
 
         <div class="modal-header">
             <div>
-                <h3 data-i18n-key="home.content.joinSimulation">Simulation beitreten</h3>
+                <h3 id="role-modal-title" data-i18n-key="home.content.joinSimulation">Simulation beitreten</h3>
                 <p id="role-session-name" data-no-translate>
                     <span data-i18n-key="home.form.selectSimulation">Simulation auswählen</span>
                 </p>
             </div>
 
             <button class="modal-close" type="button" data-close="role-modal" aria-label="Schließen" data-i18n-aria-label="common.content.close">
-                <i class="bi bi-x-lg"></i>
+                <i data-lucide="x" aria-hidden="true"></i>
             </button>
         </div>
 
@@ -442,7 +442,7 @@
         </div>
 
         <div class="role-notice">
-            <i class="bi bi-info-circle"></i>
+            <i data-lucide="info" aria-hidden="true"></i>
             <span data-i18n-key="home.messages.eachRoleCanInitiallyBeAssignedToOnePersonAtATime">Jede Rolle kann zunächst nur einmal gleichzeitig belegt werden.</span>
         </div>
 

@@ -299,7 +299,10 @@ updateLanguageControls();
 window.addEventListener("taviq-language-change", updateLanguageControls);
 window.addEventListener("taviq-language-lock-change", updateLanguageControls);
 
+let modalReturnFocus = null;
+
 function showModal(modal) {
+    modalReturnFocus = document.activeElement;
     modal.classList.add("show");
     document.body.style.overflow = "hidden";
 }
@@ -312,6 +315,8 @@ function closeModal(modal) {
 
     if (!document.querySelector(".modal-overlay.show")) {
         document.body.style.overflow = "";
+        modalReturnFocus?.focus?.();
+        modalReturnFocus = null;
     }
 }
 

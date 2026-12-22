@@ -614,7 +614,7 @@
 
 .optional-label {
     margin-left: 5px;
-    color: #9aa6ad;
+    color: #66747d;
     font-weight: 400;
 }
 
@@ -1102,9 +1102,11 @@
     line-height: 1.5;
 }
 
-.role-notice i {
+.role-notice svg {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
     color: #48849e;
-    font-size: 15px;
 }
 
 

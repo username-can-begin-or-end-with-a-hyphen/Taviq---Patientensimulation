@@ -59,7 +59,8 @@
     border-bottom: 1px solid #c5d0d1;
     font-size: 10px; font-weight: 700; letter-spacing: .06em;
 }
-.k3-page .display-header span:first-child { color: #174f79; }
+.k3-page .display-header span:first-child,
+.k3-page #monitor-clock { color: #174f79; }
 .k3-page .display-content {
     display: flex; flex-direction: column; gap: 3px;
     min-height: 0; padding: 4px 6px;
@@ -81,7 +82,7 @@
 .k3-page .spo2-box { color: #1977a9; }
 .k3-page .co2-box { color: #6842a1; }
 .k3-page .af-box { color: #7154a1; }
-.k3-page .bp-box { color: #b23835; }
+.k3-page .bp-box { color: #b23835; gap: 1px; }
 .k3-page .bp-value { font-size: clamp(16px,2vw,24px); }
 .k3-page .bp-map, .k3-page .nibp-timestamp { color: #65747a; }
 .k3-page .nibp-timestamp { font-size: 7px; }
@@ -434,3 +435,5 @@
     .k3-page .dial-hint { font-size:6px; }
     .k3-page .lb15-fullscreen-toggle { z-index:10002; }
 }
+
+.k3-page .lb15-button:focus-visible { outline-color: #174f79; }

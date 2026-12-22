@@ -20,6 +20,17 @@
 .license-text { margin-top:10px; padding:12px; background:#f6f8fa; border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; font: .82rem/1.5 ui-monospace,monospace; max-height:360px; overflow:auto; }
 .licenses-status { padding:16px; border-radius:10px; background:#f4f7f9; color:#536673; }
 .licenses-back { display:inline-block; margin-top:22px; font-weight:700; text-decoration:none; }
+:root[data-theme="dark"] .licenses-page { color:var(--taviq-text); }
+:root[data-theme="dark"] .licenses-intro,
+:root[data-theme="dark"] .license-count,
+:root[data-theme="dark"] .license-meta,
+:root[data-theme="dark"] .licenses-status { color:var(--taviq-muted); }
+:root[data-theme="dark"] .license-card { background:transparent; border-color:var(--taviq-border); }
+:root[data-theme="dark"] .licenses-search { background:var(--taviq-surface); border-color:var(--taviq-border); color:var(--taviq-text); }
+:root[data-theme="dark"] .license-text,
+:root[data-theme="dark"] .licenses-status { background:var(--taviq-surface-soft); }
+:root[data-theme="dark"] .license-card a,
+:root[data-theme="dark"] .licenses-page a { color:#7db9e8; }
 </style>
 {% endblock %}
 
