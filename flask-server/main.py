@@ -400,19 +400,16 @@ def _normalize_case_template(raw, template_id):
 
     if "blutdruck" in start_values:
         blood_pressure = start_values["blutdruck"]
-        if not isinstance(blood_pressure, str) or "/" not in blood_pressure:
+        # isdigit() ließe Zeichen wie „²“ zu, an denen int() scheitert.
+        match = isinstance(blood_pressure, str) and re.fullmatch(
+            r"\s*([0-9]{1,3})\s*/\s*([0-9]{1,3})\s*", blood_pressure
+        )
+        if not match:
             raise CaseTemplateError(
                 "„startwerte.blutdruck“ muss im Format „120/80“ stehen.",
                 code="invalid_blood_pressure",
             )
-        systolic_text, diastolic_text = blood_pressure.split("/", 1)
-        if not systolic_text.strip().isdigit() or not diastolic_text.strip().isdigit():
-            raise CaseTemplateError(
-                "„startwerte.blutdruck“ muss im Format „120/80“ stehen.",
-                code="invalid_blood_pressure",
-            )
-        systolic = int(systolic_text.strip())
-        diastolic = int(diastolic_text.strip())
+        systolic, diastolic = map(int, match.groups())
         if not 0 <= systolic <= 250 or not 0 <= diastolic <= 150:
             raise CaseTemplateError(
                 "Der Blutdruck muss innerhalb der einstellbaren Werte liegen.",
@@ -1665,7 +1662,12 @@ def handle_etco2_pathology_update(data):
     client = socket_clients.get(request.sid)
     allowed = {"normal", "obstruction", "cuff_leak", "patient_effort"}
     pathology = data.get("pathology") if isinstance(data, dict) else None
-    if not client or client.get("role") != "instructor" or pathology not in allowed:
+    if (
+        not client
+        or client.get("role") != "instructor"
+        or not isinstance(pathology, str)
+        or pathology not in allowed
+    ):
         return {"success": False, "error": "Ungültige ETCO2-Pathologie."}
     socketio.emit(
         "etco2_pathology_update",
@@ -2421,6 +2423,8 @@ def handle_pacer_control(data):
         session = sessions.get(session_id)
         if not session:
             return {"success": False, "error": "Sitzung nicht gefunden."}
+        if session.get("ended"):
+            return {"success": False, "error": "Die Simulation ist bereits beendet."}
         session["simulation_state"] = session.get("simulation_state", {})
         previous_pacer = session["simulation_state"].get("pacer", {})
         previous_capture = bool(previous_pacer.get("active") and previous_pacer.get("capture"))
