@@ -13,11 +13,10 @@ from conftest import SERVER_DIR
 STATIC_DIR = SERVER_DIR / "static"
 TEMPLATE_DIR = SERVER_DIR / "templates"
 
-ALLOWED_HOSTS = {"cdn.jsdelivr.net", "cdn.socket.io", "unpkg.com"}
+# TAVIQ lädt nichts von fremden Servern.
+ALLOWED_HOSTS = set()
 
-# Bekannter Mangel: Lucide wird ohne feste Version geladen.
-# Der Eintrag kann entfallen, sobald die Version festgelegt ist.
-KNOWN_UNPINNED = {"https://unpkg.com/lucide@latest"}
+KNOWN_UNPINNED = set()
 
 # Seite: (Template, Pfad). {sid} steht für eine frisch angelegte Sitzung.
 PAGES = {
