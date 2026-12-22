@@ -2,6 +2,7 @@
 
 import base64
 from io import BytesIO
+from pathlib import Path
 import re
 
 from PIL import Image
@@ -795,3 +796,22 @@ def test_finish_endpoint_requires_both_confirmations_and_valid_token(
     )
     assert repeated.status_code == 200
     assert repeated.get_json()["success"] is True
+
+
+def test_external_assets_are_pinned_and_integrity_checked():
+    """Fremde Skripte dürfen sich nicht unbemerkt ändern."""
+    templates = Path(__file__).resolve().parents[1] / "flask-server" / "templates"
+    tags = [
+        tag
+        for template in templates.glob("*.html")
+        for tag in re.findall(
+            r"<(?:script|link)\b[^>]*https://[^>]*>",
+            template.read_text(encoding="utf-8"),
+        )
+    ]
+
+    assert tags
+    for tag in tags:
+        assert "@latest" not in tag
+        assert 'integrity="sha384-' in tag
+        assert 'crossorigin="anonymous"' in tag
