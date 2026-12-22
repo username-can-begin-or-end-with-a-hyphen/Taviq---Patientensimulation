@@ -589,7 +589,7 @@
   "instructor.status.vitalsTransferProgress": "FORTSCHRITT DER VITALWERTÜBERTRAGUNG",
   "licenses.browser.bootstrapDescription": "CSS-Framework und JavaScript-Komponenten · MIT License",
   "licenses.browser.bootstrapLicenseLink": "Lizenztext von Bootstrap",
-  "licenses.browser.lucideDescription": "Icon-Bibliothek (Einbindung über unpkg.com/lucide@latest) · ISC License",
+  "licenses.browser.lucideDescription": "Icon-Bibliothek (Version 1.95.0, Einbindung über unpkg.com) · ISC License",
   "licenses.browser.lucideLicenseLink": "Lizenztext von Lucide",
   "licenses.details.licenseText": "Lizenztext",
   "licenses.details.noticeLabel": "NOTICE",

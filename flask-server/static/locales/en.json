@@ -589,7 +589,7 @@
   "instructor.status.vitalsTransferProgress": "VITALS TRANSFER PROGRESS",
   "licenses.browser.bootstrapDescription": "CSS framework and JavaScript components · MIT License",
   "licenses.browser.bootstrapLicenseLink": "Bootstrap license text",
-  "licenses.browser.lucideDescription": "Icon library (loaded from unpkg.com/lucide@latest) · ISC License",
+  "licenses.browser.lucideDescription": "Icon library (version 1.95.0, loaded from unpkg.com) · ISC License",
   "licenses.browser.lucideLicenseLink": "Lucide license text",
   "licenses.details.licenseText": "License text",
   "licenses.details.noticeLabel": "NOTICE",
