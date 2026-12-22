@@ -905,20 +905,10 @@ function sendSimulationData(
 
     const simulationData = getSimulationData();
 
-    console.log(
-        "Sende Simulationsdaten:",
-        simulationData
-    );
-
     controlSocket.emit(
         "simulation_update",
         simulationData,
         response => {
-
-            console.log(
-                "Antwort des Servers:",
-                response
-            );
 
             if (response && response.success) {
 

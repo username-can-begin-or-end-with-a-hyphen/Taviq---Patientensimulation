@@ -1564,6 +1564,7 @@ function updateNIBDDisplay() {
     // AED-Schritt 4: CPR-Zyklus und Reanimationsstatistik
     const AED_CPR_CYCLE_DURATION = 120 * 1000;
     let aedCPRCycleInterval = null;
+    let lastSentAEDCountdown = null;
     let aedCPRCycleStartedAt = null;
     let aedCPRCycleEndsAt = null;
     let aedTotalCPRTimeMs = 0;
@@ -1771,11 +1772,14 @@ function updateNIBDDisplay() {
             aedShockCountText.textContent = String(aedShockCount);
         }
 
-        // Kompakte Restzeit an die Dozentenansicht übertragen.
-        if (monitorSocket?.connected) {
+        // Die Dozentenansicht zeigt ganze Sekunden; häufiger senden bringt nichts.
+        const active = aedCPRCycleStartedAt !== null;
+        const countdown = active ? Math.ceil(remaining / 1000) : null;
+        if (monitorSocket?.connected && countdown !== lastSentAEDCountdown) {
+            lastSentAEDCountdown = countdown;
             monitorSocket.emit("resus_analysis_countdown_update", {
-                active: aedCPRCycleStartedAt !== null,
-                remaining: aedCPRCycleStartedAt !== null ? remaining / 1000 : null
+                active,
+                remaining: countdown
             });
         }
     }
@@ -6063,11 +6067,6 @@ const leadRows = hasChestLeads
             });
 
             monitorSocket.on("simulation_update", data => {
-
-                console.log(
-                    "Neue Simulationsdaten empfangen:",
-                    data
-                );
 
                 if (!data) return;
 

@@ -470,6 +470,8 @@ function updateStatistics() {
 // SIMULATIONSKARTEN
 // =========================================
 
+let iconsPending = true;
+
 function createSessionCard(session) {
     const card = document.createElement("article");
     card.className = "session-card";
@@ -542,6 +544,7 @@ function updateSessionCard(card, session) {
     if (card.dataset.sourceContent !== content) {
         card.innerHTML = content;
         card.dataset.sourceContent = content;
+        iconsPending = true;
     }
 }
 
@@ -578,7 +581,11 @@ function renderSessions() {
         if (!currentIds.has(card.dataset.sessionCardId)) card.remove();
     });
 
-    if (window.lucide) window.lucide.createIcons();
+    // createIcons() ersetzt alle Icons der Seite: nur nach echten Änderungen.
+    if (iconsPending && window.lucide) {
+        window.lucide.createIcons();
+        iconsPending = false;
+    }
     updateStatistics();
 }
 

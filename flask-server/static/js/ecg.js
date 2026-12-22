@@ -2578,7 +2578,6 @@
         if (channelKey === "co2") {
             // Die Kurvenhöhe folgt dem aktuell angezeigten numerischen ETCO2-Wert.
             // 40 mmHg entsprechen der bisherigen Referenz-Amplitude von 22 px.
-            const co2Element = document.querySelector(CONFIG.co2Selector);
             const displayedEtco2 = co2Element
                 ? Number.parseFloat(String(co2Element.textContent).replace(",", "."))
                 : 40;
