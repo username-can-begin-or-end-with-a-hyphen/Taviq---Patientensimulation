@@ -218,7 +218,7 @@
   "home.errors.invalidSessionRole": "The selected session role is invalid.",
   "home.errors.roleAlreadyAssigned": "This role has already been assigned. Choose another available role.",
   "home.errors.sessionClosed": "This session has already been closed.",
-  "home.errors.sessionDeletionBlocked": "The session cannot be deleted while both participants are connected.",
+  "home.errors.sessionDeletionBlocked": "The session cannot be deleted while it is still in use.",
   "home.errors.sessionInputTooLong": "The session name or description is too long.",
   "home.errors.sessionNameRequired": "Enter a session name.",
   "home.errors.sessionNotFound": "This session could not be found.",

@@ -218,7 +218,7 @@
   "home.errors.invalidSessionRole": "Die ausgewählte Sitzungsrolle ist ungültig.",
   "home.errors.roleAlreadyAssigned": "Diese Rolle ist bereits belegt. Bitte wähle eine andere verfügbare Rolle.",
   "home.errors.sessionClosed": "Diese Sitzung wurde bereits geschlossen.",
-  "home.errors.sessionDeletionBlocked": "Die Sitzung kann nicht gelöscht werden, solange beide Teilnehmer verbunden sind.",
+  "home.errors.sessionDeletionBlocked": "Die Sitzung kann nicht gelöscht werden, solange sie noch verwendet wird.",
   "home.errors.sessionInputTooLong": "Der Sitzungsname oder die Beschreibung ist zu lang.",
   "home.errors.sessionNameRequired": "Bitte gib einen Sitzungsnamen ein.",
   "home.errors.sessionNotFound": "Diese Sitzung wurde nicht gefunden.",

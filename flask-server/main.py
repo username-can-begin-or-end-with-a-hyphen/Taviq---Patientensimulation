@@ -17,6 +17,7 @@ import sys
 import time
 from ipaddress import ip_address
 from pathlib import Path
+from urllib.parse import urlsplit
 from io import BytesIO
 from PIL import Image, UnidentifiedImageError
 import qrcode
@@ -32,7 +33,8 @@ app = Flask(
     template_folder=str(TAVIQ_SERVER_DIR / "templates"),
     static_folder=str(TAVIQ_SERVER_DIR / "static"),
 )
-app.config["SECRET_KEY"] = "patientensimulation-local-secret"
+# TAVIQ hält Sitzungen nur im Arbeitsspeicher; ein Schlüssel pro Start genügt.
+app.config["SECRET_KEY"] = secrets.token_hex(32)
 
 
 def load_translation_catalogs():
@@ -79,12 +81,27 @@ CASE_TEMPLATE_DIR = TAVIQ_APP_DIR / "Blueprints"
 LEGACY_CASE_TEMPLATE_DIR = TAVIQ_APP_DIR / "fallvorlagen"
 app.config["CASE_TEMPLATE_DIR"] = str(CASE_TEMPLATE_DIR)
 app.config["LEGACY_CASE_TEMPLATE_DIR"] = str(LEGACY_CASE_TEMPLATE_DIR)
+# Greift auch bei Anfragen ohne Content-Length. Größer als das Vorlagenlimit,
+# damit dessen eigene Prüfung weiterhin die verständlichere Meldung liefert.
+app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
 
-socketio = SocketIO(
-    app,
-    cors_allowed_origins="*",
-    async_mode="threading"
-)
+# Ohne cors_allowed_origins akzeptiert Socket.IO nur denselben Ursprung.
+socketio = SocketIO(app, async_mode="threading")
+
+
+@app.after_request
+def set_security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "same-origin")
+    return response
+
+
+def read_json_object():
+    """Liest den JSON-Body; alles außer einem Objekt gilt als leer."""
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else {}
+
 
 # =========================================
 # SITZUNGSVERWALTUNG
@@ -97,6 +114,8 @@ socket_clients = {}
 ROLE_TIMEOUT = 150  # Monitor meldet sich alle 60 s; großzügiger iPad-Hintergrundpuffer
 # Eine unterbrochene Rolle bleibt reserviert, bis der Dozent sie freigibt.
 PAGER_DURATION = 30
+MAX_ECG_RECORDS = 100
+MAX_SESSION_EVENTS = 5000
 CASE_TEMPLATE_MAX_BYTES = 2 * 1024 * 1024
 CASE_TEMPLATE_MAX_COVER_BYTES = 1024 * 1024
 CASE_TEMPLATE_PATHOLOGIES = {
@@ -182,6 +201,12 @@ def session_to_dict(session):
 
 def get_socket_room(session_id):
     return f"simulation_{session_id}"
+
+
+def append_session_event(session, event):
+    events = session.setdefault("instructor_events", [])
+    events.append(event)
+    del events[:-MAX_SESSION_EVENTS]
 
 
 def merge_simulation_state(old_state, new_state):
@@ -634,7 +659,29 @@ def get_lan_ip():
         probe.close()
 
 
+def is_trusted_host():
+    """Schützt lokale Verwaltungsfunktionen vor DNS-Rebinding.
+
+    Erlaubt sind IP-Adressen, localhost und der Name dieses Rechners. Fremde
+    Domains, die auf 127.0.0.1 zeigen, werden abgelehnt.
+    """
+    try:
+        hostname = (urlsplit(f"//{request.host}").hostname or "").rstrip(".").lower()
+    except ValueError:
+        return False
+    try:
+        ip_address(hostname)
+        return True
+    except ValueError:
+        pass
+    machine = socket.gethostname().rstrip(".").lower()
+    short_name = machine.split(".", 1)[0]
+    return hostname in {"localhost", machine, short_name, f"{short_name}.local"}
+
+
 def is_local_request():
+    if not is_trusted_host():
+        return False
     remote_address = request.remote_addr
     if not remote_address:
         return False
@@ -945,7 +992,7 @@ def manage_case_template(template_id):
 
 @app.route("/api/sessions", methods=["POST"])
 def create_session():
-    data = request.get_json(silent=True) or {}
+    data = read_json_object()
 
     name = str(data.get("name", "")).strip()
     description = str(data.get("description", "")).strip()
@@ -1059,6 +1106,7 @@ def create_session():
 @app.route("/api/sessions/<session_id>", methods=["DELETE"])
 def delete_session(session_id):
     cleanup_sessions()
+    local_request = is_local_request()
 
     with sessions_lock:
         session = sessions.get(session_id)
@@ -1077,6 +1125,18 @@ def delete_session(session_id):
             return jsonify({
                 "success": False,
                 "error": "Beide Teilnehmer sind noch verbunden.",
+                "error_code": "session_delete_blocked",
+            }), 409
+
+        # Andere Geräte dürfen nur verwaiste Sitzungen schließen. Am
+        # TAVIQ-Rechner bleibt das Schließen bei einer belegten Rolle möglich.
+        status = session_to_dict(session)
+        if not local_request and (
+            status["instructor_connected"] or status["monitor_connected"]
+        ):
+            return jsonify({
+                "success": False,
+                "error": "Die Sitzung wird noch verwendet.",
                 "error_code": "session_delete_blocked",
             }), 409
 
@@ -1112,7 +1172,7 @@ def delete_session(session_id):
 def join_session(session_id):
     cleanup_sessions()
 
-    data = request.get_json(silent=True) or {}
+    data = read_json_object()
     role = data.get("role")
 
     if role not in ("instructor", "monitor"):
@@ -1151,13 +1211,36 @@ def join_session(session_id):
 
     socketio.emit("sessions_changed")
 
-    return jsonify({
+    response = jsonify({
         "success": True,
         "token": token,
         "session_id": session_id,
         "role": role,
         "monitor_type": session.get("monitor_type", "lb15")
     })
+    # Die Auswertung wird per Seitenaufruf geöffnet und kann daher keinen
+    # Token im Body mitsenden. Kein "Secure": TAVIQ läuft im LAN über HTTP.
+    response.set_cookie(
+        report_cookie_name(session_id, role),
+        token,
+        httponly=True,
+        samesite="Strict",
+        path=f"/auswertung/{session_id}",
+    )
+    return response
+
+
+def report_cookie_name(session_id, role):
+    return f"taviq_report_{session_id}_{role}"
+
+
+def has_report_access(session, role):
+    connection = session["roles"].get(role)
+    stored_token = connection.get("token") if connection else None
+    token = request.cookies.get(report_cookie_name(session["id"], role), "")
+    return bool(stored_token) and secrets.compare_digest(
+        stored_token.encode(), token.encode()
+    )
 
 
 # =========================================
@@ -1166,7 +1249,7 @@ def join_session(session_id):
 
 @app.route("/api/sessions/<session_id>/monitor-status", methods=["POST"])
 def monitor_status(session_id):
-    data = request.get_json(silent=True) or {}
+    data = read_json_object()
     token = data.get("token")
 
     with sessions_lock:
@@ -1194,7 +1277,7 @@ def monitor_status(session_id):
 
 @app.route("/api/sessions/<session_id>/release-monitor", methods=["POST"])
 def release_monitor(session_id):
-    data = request.get_json(silent=True) or {}
+    data = read_json_object()
     token = data.get("token")
     disconnected_sids = []
 
@@ -1244,7 +1327,7 @@ def release_monitor(session_id):
 
 @app.route("/api/sessions/<session_id>/heartbeat", methods=["POST"])
 def session_heartbeat(session_id):
-    data = request.get_json(silent=True) or {}
+    data = read_json_object()
 
     role = data.get("role")
     token = data.get("token")
@@ -1281,7 +1364,7 @@ def leave_session(session_id):
     Ein expliziter Instructor-Ausstieg kann zusätzlich die Monitorrolle
     freigeben. Der Endpunkt ist absichtlich idempotent.
     """
-    data = request.get_json(silent=True) or {}
+    data = read_json_object()
 
     role = data.get("role")
     token = data.get("token")
@@ -1431,6 +1514,9 @@ def simulation_report(session_id):
 
         if not session.get("ended"):
             return "Die Simulation wurde noch nicht abgeschlossen.", 409
+
+        if not has_report_access(session, report_role):
+            return "Kein Zugriff auf diese Auswertung.", 403
 
         report_session_id = session["id"]
 
@@ -1727,7 +1813,7 @@ def handle_participant_action(data):
         if category_key:
             event["categoryKey"] = category_key
 
-        session.setdefault("instructor_events", []).append(event)
+        append_session_event(session, event)
 
     socketio.emit(
         "instructor_event_added",
@@ -1826,7 +1912,7 @@ def handle_instructor_event(data):
                 "error": "Dozentenverbindung nicht mehr gültig."
             }
 
-        session.setdefault("instructor_events", []).append(event)
+        append_session_event(session, event)
 
     socketio.emit(
         "instructor_event_added",
@@ -2140,13 +2226,18 @@ def send_initial_monitor_state(sid):
 @socketio.on("connect")
 def handle_socket_connect(auth=None):
 
-    auth = auth or {}
+    if not isinstance(auth, dict):
+        return False
 
     session_id = auth.get("session_id")
     role = auth.get("role")
     token = auth.get("token")
 
-    if not session_id or role not in ("instructor", "monitor") or not token:
+    if (
+        not isinstance(session_id, str)
+        or role not in ("instructor", "monitor")
+        or not isinstance(token, str)
+    ):
         return False
 
     with sessions_lock:
@@ -2295,7 +2386,7 @@ def handle_pacer_control(data):
             "capture": bool(data.get("capture", False)),
             "threshold": max(0, min(150, int(data.get("threshold", 50))))
         }
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return {"success": False, "error": "Ungültige Pacer-Einstellungen."}
 
     session_id = client["session_id"]
@@ -2335,7 +2426,7 @@ def handle_pacer_control(data):
                 ),
                 "actor": "Teilnehmermonitor / Pacing"
             }
-            session.setdefault("instructor_events", []).append(event)
+            append_session_event(session, event)
 
         session["simulation_state"]["pacer"] = pacer_state
         outgoing_data = deepcopy(session["simulation_state"])
@@ -2428,7 +2519,7 @@ def handle_ecg_record_save(data):
             "diastolic": int(vitals["diastolic"])
         }
 
-    except (KeyError, TypeError, ValueError):
+    except (KeyError, TypeError, ValueError, OverflowError):
         return {
             "success": False,
             "error": "Vitalwerte sind unvollständig."
@@ -2476,6 +2567,7 @@ def handle_ecg_record_save(data):
 
         records = session.setdefault("ecg_records", [])
         records.append(record)
+        del records[:-MAX_ECG_RECORDS]
         history = list(records)
         socketio.emit(
             "ecg_history",

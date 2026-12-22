@@ -747,10 +747,11 @@ def test_session_cannot_be_deleted_while_both_roles_are_reserved(
 
 
 def test_report_page_checks_session_state_and_role(
-    client, session_factory, taviq_module
+    client, session_factory, join_factory, taviq_module
 ):
     session = session_factory()
     session_id = session["id"]
+    join_factory(session_id, "monitor")
 
     not_finished = client.get(f"/auswertung/{session_id}")
     assert not_finished.status_code == 409
@@ -773,6 +774,83 @@ def test_report_page_checks_session_state_and_role(
         b'<title data-i18n-key="common.content.simulationReportTaviqLb15">'
         b"Simulationsauswertung | Taviq LB15</title>"
     ) in report.data
+
+
+def test_report_requires_the_role_token_of_a_participant(
+    app, client, session_factory, join_factory, taviq_module
+):
+    session_id = session_factory()["id"]
+    join_factory(session_id, "instructor")
+    taviq_module.sessions[session_id]["ended"] = True
+
+    assert client.get(f"/auswertung/{session_id}?role=instructor").status_code == 200
+    assert client.get(f"/auswertung/{session_id}?role=monitor").status_code == 403
+
+    stranger = app.test_client()
+    assert stranger.get(f"/auswertung/{session_id}?role=instructor").status_code == 403
+
+
+def test_other_devices_can_only_delete_abandoned_sessions(
+    client, session_factory, join_factory, monkeypatch, taviq_module
+):
+    monkeypatch.setattr(taviq_module, "get_lan_ip", lambda: "192.168.1.10")
+    remote = {"REMOTE_ADDR": "192.168.1.20"}
+    session_id = session_factory()["id"]
+    join_factory(session_id, "instructor")
+
+    blocked = client.delete(f"/api/sessions/{session_id}", environ_base=remote)
+    assert blocked.status_code == 409
+    assert blocked.get_json()["error_code"] == "session_delete_blocked"
+
+    taviq_module.sessions[session_id]["roles"]["instructor"]["last_seen"] = 0
+    assert client.delete(
+        f"/api/sessions/{session_id}", environ_base=remote
+    ).status_code == 200
+
+
+def test_local_management_rejects_foreign_host_names(
+    client, monkeypatch, taviq_module, tmp_path
+):
+    monkeypatch.setitem(taviq_module.app.config, "CASE_TEMPLATE_DIR", str(tmp_path))
+    monkeypatch.setattr(taviq_module.socket, "gethostname", lambda: "Dozent-PC")
+
+    for host in ("attacker.example:5000", "localhost.attacker.example", "[broken"):
+        response = client.post(
+            "/api/case-templates", json={"name": "Fremd"}, headers={"Host": host}
+        )
+        assert response.status_code in (400, 403), host
+    assert list(tmp_path.iterdir()) == []
+
+    for host in ("localhost:5000", "127.0.0.1:5000", "[::1]:5000", "dozent-pc.local"):
+        assert client.get("/vorlagen/neu", headers={"Host": host}).status_code == 200, host
+
+
+def test_socketio_does_not_allow_foreign_origins(client):
+    response = client.get(
+        "/socket.io/?EIO=4&transport=polling",
+        headers={"Origin": "http://attacker.example"},
+    )
+    assert response.status_code == 400
+    assert "Access-Control-Allow-Origin" not in response.headers
+
+    same_origin = client.get(
+        "/socket.io/?EIO=4&transport=polling",
+        headers={"Origin": "http://localhost"},
+    )
+    assert same_origin.status_code == 200
+
+
+def test_json_endpoints_treat_non_objects_as_empty_input(client, session_factory):
+    session_id = session_factory()["id"]
+    assert client.post("/api/sessions", json=["x"]).status_code == 400
+    assert client.post(f"/api/sessions/{session_id}/join", json=["x"]).status_code == 400
+    assert client.post(f"/api/sessions/{session_id}/heartbeat", json="x").status_code == 400
+
+
+def test_responses_carry_security_headers(client):
+    headers = client.get("/").headers
+    assert headers["X-Content-Type-Options"] == "nosniff"
+    assert headers["X-Frame-Options"] == "SAMEORIGIN"
 
 
 def test_finish_endpoint_requires_both_confirmations_and_valid_token(
