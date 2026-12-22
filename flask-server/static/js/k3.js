@@ -124,7 +124,6 @@ function initializeK3() {
                 state: window.TaviqI18n.t(repeatArmed ? "common.content.active" : "common.content.ready")
             })
             : window.TaviqI18n.t("monitor.status.nibpFooterManual");
-        renderPoints();
     }
 
     function clearRepeatTimer() {
@@ -214,6 +213,7 @@ function initializeK3() {
                 window.alert(window.TaviqI18n.t(
                     "session.errors.theSessionCouldNotBeLeftPleaseTryAgain"
                 ));
+                return;
             }
         }
 

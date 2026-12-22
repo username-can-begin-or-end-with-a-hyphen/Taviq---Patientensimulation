@@ -660,11 +660,11 @@ function renderCaseTemplateCards(selectedId) {
 
     const favorites = getFavoriteCaseTemplateIds();
     const recent = readCaseTemplateIdList(RECENT_CASE_TEMPLATES_KEY);
+    const recentRank = id => recent.includes(id) ? recent.indexOf(id) : recent.length;
     const templates = Array.from(caseTemplateById.values()).sort((a, b) => {
         const favoriteDiff = Number(favorites.has(b.id)) - Number(favorites.has(a.id));
         if (favoriteDiff !== 0) return favoriteDiff;
-        const recentDiff = recent.indexOf(a.id) - recent.indexOf(b.id);
-        if (recentDiff !== 0 && recentDiff > -8 && recent.indexOf(b.id) > -1) return recentDiff;
+        if (recentRank(a.id) !== recentRank(b.id)) return recentRank(a.id) - recentRank(b.id);
         return a.name.localeCompare(b.name);
     });
 

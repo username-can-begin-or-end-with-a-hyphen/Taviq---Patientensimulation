@@ -2003,7 +2003,7 @@ function finishVitalTransition() {
 
     applyTransitionValues(target);
 
-    sendSimulationData(
+    const sent = sendSimulationData(
         "instructor.content.allVitalSignsTransferred",
         true
     );
@@ -2022,7 +2022,9 @@ function finishVitalTransition() {
     if (transferStatus) {
         setTranslatedText(
             transferStatus,
-            "instructor.content.transferComplete"
+            sent
+                ? "instructor.content.transferComplete"
+                : "instructor.errors.transferFailed"
         );
     }
 
@@ -2031,7 +2033,9 @@ function finishVitalTransition() {
         "instructor.content.allTargetValuesReached"
     );
 
-    showToast("instructor.content.allVitalSignsTransferred");
+    showToast(sent
+        ? "instructor.content.allVitalSignsTransferred"
+        : "instructor.errors.monitorConnectionUnavailable");
 }
 
 
@@ -3710,10 +3714,12 @@ updateEtco2PathologyLabel();
 etco2PathologyMenu?.querySelectorAll("[data-etco2-pathology]").forEach(button => {
     button.addEventListener("click", () => {
         const pathology = button.dataset.etco2Pathology;
-        selectedEtco2Pathology = pathology;
-        if (controlSocket?.connected) {
-            controlSocket.emit("etco2_pathology_update", { pathology });
+        if (!controlSocket?.connected) {
+            showToast("instructor.errors.monitorConnectionUnavailable");
+            return;
         }
+        selectedEtco2Pathology = pathology;
+        controlSocket.emit("etco2_pathology_update", { pathology });
         updateEtco2PathologyLabel();
         etco2PathologyMenu.hidden = true;
     });
