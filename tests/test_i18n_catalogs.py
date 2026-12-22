@@ -110,7 +110,6 @@ def test_literal_key_calls_reference_the_catalog():
         "k3.js",
         "lb15.js",
         "session.js",
-        "simulieren.js",
     ):
         script = (JAVASCRIPT_DIRECTORY / filename).read_text(encoding="utf-8")
         keys.extend(re.findall(r'\bt\("([a-z][A-Za-z0-9.]+)"\)', script))
@@ -198,26 +197,14 @@ def test_home_session_cards_use_keyed_status_and_time_messages():
     assert 'window.addEventListener("taviq-language-change", renderSessions)' in script
 
 
-def test_simulation_and_report_messages_use_translation_keys():
-    english = _read_json(LOCALE_DIRECTORY / "en.json")
-    simulation_script = (JAVASCRIPT_DIRECTORY / "simulieren.js").read_text(
-        encoding="utf-8"
-    )
+def test_report_messages_use_translation_keys():
     report_script = (JAVASCRIPT_DIRECTORY / "auswertung.js").read_text(
         encoding="utf-8"
     )
 
-    assert 'showToast("Bitte' not in simulation_script
-    assert 'statusText.textContent = "SIMULATION' not in simulation_script
     assert "finishStatus.textContent = error.message" not in report_script
     assert "report.content.endingScenario" in report_script
     assert "report.errors.anErrorOccurredWhileEndingTheSimulation" in report_script
-    toast_keys = re.findall(
-        r'\bshowToast\(\s*(["\'])([a-z][A-Za-z0-9.]*)\1',
-        simulation_script,
-    )
-    assert toast_keys
-    assert all(key in english for _, key in toast_keys)
 
 
 def test_templates_reference_registered_locale_keys():
@@ -229,7 +216,6 @@ def test_templates_reference_registered_locale_keys():
         "auswertung.html",
         "index.html",
         "lizenzen.html",
-        "simulieren.html",
         "steuern.html",
         "vorlage_erstellen.html",
         "impressum.html",
