@@ -16,9 +16,19 @@ if str(SERVER_DIR) not in sys.path:
 
 
 @pytest.fixture
-def taviq_module():
-    """Importiert das echte Backend und isoliert den globalen Sitzungszustand."""
+def taviq_module(monkeypatch, tmp_path):
+    """Importiert das echte Backend und isoliert Sitzungen, Konfiguration und Fallvorlagen."""
     import main as taviq
+
+    # Kein Test darf Vorlagen im Projektordner lesen, ändern oder löschen.
+    monkeypatch.setitem(
+        taviq.app.config, "CASE_TEMPLATE_DIR", str(tmp_path / "standard-vorlagen")
+    )
+    monkeypatch.setitem(
+        taviq.app.config, "LEGACY_CASE_TEMPLATE_DIR", str(tmp_path / "alte-vorlagen")
+    )
+    # Der Pager-Timer liefe sonst 30 Sekunden im Hintergrund in spätere Tests hinein.
+    monkeypatch.setattr(taviq.socketio, "start_background_task", lambda *a, **k: None)
 
     with taviq.sessions_lock:
         taviq.sessions.clear()
@@ -32,12 +42,10 @@ def taviq_module():
 
 
 @pytest.fixture
-def app(taviq_module):
+def app(taviq_module, monkeypatch):
     """Die echte Flask-Anwendung mit aktivierter Testkonfiguration."""
-    taviq_module.app.config.update(
-        TESTING=True,
-        SECRET_KEY="taviq-test-secret",
-    )
+    monkeypatch.setitem(taviq_module.app.config, "TESTING", True)
+    monkeypatch.setitem(taviq_module.app.config, "SECRET_KEY", "taviq-test-secret")
     return taviq_module.app
 
 

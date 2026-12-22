@@ -34,6 +34,29 @@ Tests starten:
 .build-venv\Scripts\python.exe -m pytest
 ```
 
+### macOS
+
+`build_macos.command` legt die Umgebung `.build-venv-macos` an. Danach im
+TAVIQ-Hauptverzeichnis:
+
+```bash
+.build-venv-macos/bin/python -m pip install -r requirements-dev.txt
+.build-venv-macos/bin/python -m pytest
+```
+
+### Gezielt testen
+
+```bash
+python -m pytest tests/test_api_validation.py   # nur eine Datei
+python -m pytest -k pager                       # nur passende Testnamen
+python -m pytest --lf                           # nur zuletzt fehlgeschlagene Tests
+```
+
+### GitHub
+
+`.github/workflows/tests.yml` führt die Suite bei jedem Pull Request und bei
+jedem Push auf `main` aus. `build.yml` prüft vor einem Release zusätzlich.
+
 ## Was wird geprüft?
 
 ### Unit-Tests
@@ -66,10 +89,27 @@ Tests starten:
 - Validierung und Speicherung von EKG-Aufzeichnungen
 - Vollständiger Ablauf vom Simulationsende bis zum Sitzungsabschluss
 
+### Prüfung von Eingaben und Berechtigungen
+
+- `test_api_validation.py`: Grenzwerte und Fehlerfälle von Fallvorlagen, Sitzungen und Serverinformationen
+- `test_socketio_authorization.py`: Rollen- und Tokenprüfung aller geschützten Socket.IO-Ereignisse, Trennung der Sitzungen
+
+### Desktop-Start
+
+- Portauswahl, Konfigurationsdatei, Protokollierung und Beenden des Serverprozesses
+
+### Oberfläche ohne Browser
+
+- Syntax aller JavaScript-Dateien und Laufzeittest der Sprachverwaltung
+- Vorhandene Dateien, eindeutige IDs, Beschriftungen und zugelassene externe Server
+
 ## Hinweise
+
+- Die JavaScript-Tests nutzen Node.js, unter macOS ersatzweise das mitgelieferte `jsc`. Fehlt beides, werden sie lokal übersprungen, in der CI schlagen sie fehl.
+- Fallvorlagen liegen während der Tests in einem temporären Ordner, der Projektordner `Blueprints` bleibt unberührt.
 
 - Die Tests verwenden eine isolierte In-Memory-Sitzungsverwaltung. Es werden keine echten Trainingssitzungen angelegt.
 - Socket.IO-Verbindungen werden durch Testclients simuliert; es werden keine Netzwerkgeräte benötigt.
 - Die Tests verändern keine Produktivdaten und starten keinen dauerhaft laufenden Server.
-- Die Suite prüft derzeit das Backend und die Socket.IO-Schnittstelle. Echte Browser-, Tablet- und Desktopfenster-Tests sind davon getrennt.
+- Echte Browser-, Tablet- und Desktopfenster-Tests sind davon getrennt.
 - Die Build-Umgebung bleibt erhalten. Es wird weder `.venv` erstellt noch eine andere Python-Umgebung angelegt.

@@ -1,31 +1,26 @@
-"""Optionale JavaScript-Syntaxprüfung mit Node.js (ohne Browserlaufzeit)."""
+"""JavaScript-Syntaxprüfung ohne Browserlaufzeit."""
 
 from pathlib import Path
-import shutil
-import subprocess
 
 import pytest
+
+from js_runtime import run_javascript
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 JS_DIRECTORY = PROJECT_ROOT / "flask-server" / "static" / "js"
-NODE = shutil.which("node")
+SCRIPTS = sorted(JS_DIRECTORY.glob("*.js"))
 
 
-@pytest.mark.skipif(NODE is None, reason="Node.js ist nicht installiert.")
-def test_all_frontend_javascript_files_parse():
-    scripts = sorted(JS_DIRECTORY.glob("*.js"))
-    assert scripts, "Keine JavaScript-Dateien im Frontend gefunden."
+def test_frontend_javascript_files_exist():
+    assert SCRIPTS, "Keine JavaScript-Dateien im Frontend gefunden."
 
-    failures = []
-    for script in scripts:
-        result = subprocess.run(
-            [NODE, "--check", str(script)],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if result.returncode != 0:
-            failures.append(f"{script.name}:\n{result.stderr or result.stdout}")
 
-    assert not failures, "JavaScript-Syntaxfehler gefunden:\n\n" + "\n\n".join(failures)
+@pytest.mark.parametrize("script", SCRIPTS, ids=lambda path: path.name)
+def test_frontend_javascript_file_parses(script):
+    # new Function() übersetzt den Quelltext, ohne ihn auszuführen.
+    result = run_javascript(
+        'new Function(require("fs").readFileSync(process.argv[1], "utf8"));',
+        script,
+    )
+    assert result.returncode == 0, result.stderr or result.stdout

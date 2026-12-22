@@ -4,19 +4,16 @@ import gzip
 import hashlib
 import json
 import re
-import shutil
-import subprocess
 import tempfile
 from pathlib import Path
 
-import pytest
+from js_runtime import run_javascript
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 LOCALE_DIRECTORY = PROJECT_ROOT / "flask-server" / "static" / "locales"
 JAVASCRIPT_DIRECTORY = PROJECT_ROOT / "flask-server" / "static" / "js"
 KEY_PATTERN = re.compile(r"^[a-z][A-Za-z0-9]*(?:\.[a-z][A-Za-z0-9]*){2}$")
-NODE = shutil.which("node")
 
 
 def _read_json(path):
@@ -266,7 +263,6 @@ def test_templates_reference_registered_locale_keys():
     assert all(key in english for key in keys)
 
 
-@pytest.mark.skipif(NODE is None, reason="Node.js is not installed.")
 def test_browser_translation_api_uses_only_semantic_keys():
     data = {
         "locales": {
@@ -383,17 +379,8 @@ if (keyedAttributeElement.title !== "Abbrechen") throw new Error("keyed attribut
     with tempfile.TemporaryDirectory() as temporary_directory:
         payload_path = Path(temporary_directory) / "i18n-data.json"
         payload_path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-        result = subprocess.run(
-            [
-                NODE,
-                "-e",
-                script,
-                str(payload_path),
-                str(JAVASCRIPT_DIRECTORY / "i18n.js"),
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
+        result = run_javascript(
+            script, payload_path, JAVASCRIPT_DIRECTORY / "i18n.js"
         )
 
     assert result.returncode == 0, result.stderr or result.stdout
