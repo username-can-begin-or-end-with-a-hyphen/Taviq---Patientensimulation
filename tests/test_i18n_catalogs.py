@@ -1,5 +1,6 @@
 """Checks the keyed locale catalogs and their translation review metadata."""
 
+import gzip
 import hashlib
 import json
 import re
@@ -76,6 +77,26 @@ def test_flask_pages_load_the_keyed_catalogs(client):
     assert data["locales"]["en"]
     assert data["locales"]["en"].keys() == data["locales"]["de"].keys()
     assert "sourceKeys" not in data
+
+
+def test_locales_script_is_compressed_and_revalidated(client):
+    plain = client.get("/locales.js")
+    packed = client.get("/locales.js", headers={"Accept-Encoding": "gzip"})
+
+    assert "Content-Encoding" not in plain.headers
+    assert packed.headers["Content-Encoding"] == "gzip"
+    assert gzip.decompress(packed.data) == plain.data
+    assert len(packed.data) < len(plain.data) / 2
+
+    unchanged = client.get(
+        "/locales.js",
+        headers={
+            "Accept-Encoding": "gzip",
+            "If-None-Match": packed.headers["ETag"],
+        },
+    )
+    assert unchanged.status_code == 304
+    assert unchanged.data == b""
 
 
 def test_literal_key_calls_reference_the_catalog():

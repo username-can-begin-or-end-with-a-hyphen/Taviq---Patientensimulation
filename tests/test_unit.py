@@ -100,3 +100,19 @@ def test_cleanup_sessions_does_not_release_reserved_roles(taviq_module):
     assert changed is False
     assert session["roles"]["instructor"] is not None
     assert session["roles"]["monitor"] is not None
+
+
+def test_cleanup_sessions_removes_closed_sessions_after_retention(
+    taviq_module, monkeypatch
+):
+    now = 1000.0
+    monkeypatch.setattr(taviq_module, "current_time", lambda: now)
+    taviq_module.sessions["SIM-CLOSED"] = {"closed": True}
+    taviq_module.sessions["SIM-OPEN"] = {"closed": False}
+
+    taviq_module.cleanup_sessions()
+    assert set(taviq_module.sessions) == {"SIM-CLOSED", "SIM-OPEN"}
+
+    now += taviq_module.CLOSED_SESSION_RETENTION + 1
+    taviq_module.cleanup_sessions()
+    assert set(taviq_module.sessions) == {"SIM-OPEN"}

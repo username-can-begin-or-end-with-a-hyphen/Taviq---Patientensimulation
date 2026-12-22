@@ -6,6 +6,8 @@ from uuid import uuid4
 from copy import deepcopy
 import base64
 import binascii
+import gzip
+import hashlib
 import json
 import math
 import os
@@ -52,17 +54,27 @@ def load_translation_catalogs():
 TAVIQ_TRANSLATIONS = load_translation_catalogs()
 
 
+# Die Kataloge ändern sich zur Laufzeit nicht: einmal serialisieren und komprimieren.
+LOCALES_SCRIPT = "window.TaviqI18nData = {};\n".format(
+    json.dumps({"locales": TAVIQ_TRANSLATIONS}, ensure_ascii=False)
+).encode("utf-8")
+LOCALES_SCRIPT_GZIP = gzip.compress(LOCALES_SCRIPT, mtime=0)
+LOCALES_ETAG = hashlib.sha256(LOCALES_SCRIPT).hexdigest()
+
+
 @app.route("/locales.js")
 def taviq_i18n_data():
-    payload = json.dumps(
-        {"locales": TAVIQ_TRANSLATIONS},
-        ensure_ascii=False,
-    )
-    return app.response_class(
-        f"window.TaviqI18nData = {payload};\n",
+    use_gzip = request.accept_encodings["gzip"] > 0
+    response = app.response_class(
+        LOCALES_SCRIPT_GZIP if use_gzip else LOCALES_SCRIPT,
         mimetype="application/javascript",
-        headers={"Cache-Control": "no-store"},
+        # Zwischenspeichern erlaubt, aber bei jedem Aufruf per ETag prüfen.
+        headers={"Cache-Control": "no-cache", "Vary": "Accept-Encoding"},
     )
+    if use_gzip:
+        response.headers["Content-Encoding"] = "gzip"
+    response.set_etag(f"{LOCALES_ETAG}-gzip" if use_gzip else LOCALES_ETAG)
+    return response.make_conditional(request)
 
 
 if getattr(sys, "frozen", False):
@@ -166,13 +178,28 @@ def current_time():
     return time.time()
 
 
+CLOSED_SESSION_RETENTION = 10 * 60  # Zeit für wiederholte Abschlussanfragen
+
+
 def cleanup_sessions():
     """Rollen werden bei Heartbeat-Ausfall NICHT freigegeben.
 
     Die Rolle bleibt reserviert, damit ein kurzzeitig pausierter Browser
     (insbesondere iPadOS) sie nach der Rückkehr mit demselben Token
     wiederverwenden kann. Die Freigabe erfolgt bewusst durch den Dozenten.
+
+    Endgültig geschlossene Sitzungen werden nach einer Schonfrist entfernt,
+    damit Verlauf und EKG-Aufzeichnungen nicht dauerhaft Speicher belegen.
+    Sie sind ohnehin nicht mehr gelistet, daher bleibt der Rückgabewert False.
     """
+    now = current_time()
+    with sessions_lock:
+        for session_id, session in list(sessions.items()):
+            if not session.get("closed"):
+                continue
+            closed_at = session.setdefault("closed_at", now)
+            if now - closed_at > CLOSED_SESSION_RETENTION:
+                del sessions[session_id]
     return False
 
 
