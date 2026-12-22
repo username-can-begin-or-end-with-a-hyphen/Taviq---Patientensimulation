@@ -26,7 +26,7 @@
     aspect-ratio: 4 / 3;
     display: grid;
     grid-template-columns: 90px minmax(0, 1fr) 186px;
-    grid-template-rows: 28px minmax(0, 1fr) 86px;
+    grid-template-rows: 28px minmax(0, 1fr) 70px;
     gap: 9px;
     padding: 12px;
     padding-bottom: 12px;
@@ -660,7 +660,7 @@
     grid-column: 2;
     grid-row: 3;
     width: 100%;
-    height: 86px;
+    height: 70px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -673,7 +673,7 @@
 .lb15-printer {
     position: relative;
     width: 66.666%;
-    height: 48px;
+    height: 32px;
     flex: 0 0 auto;
     background: #858a8d;
     border-radius: 3px;
