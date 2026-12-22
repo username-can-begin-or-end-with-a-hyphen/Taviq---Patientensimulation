@@ -190,15 +190,15 @@
 }
 .k3-page .k3-printer-column {
     width:100%; min-height:32px; justify-self:stretch;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:2px 5px;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2px; padding:2px 5px;
     border:0; border-radius:4px; background:transparent;
 }
 .k3-page .k3-printer-column .lb15-printer {
-    width:80%; height:22px; border:1px solid #778589; border-radius:3px;
+    width:80%; height:16px; overflow:visible; border:1px solid #778589; border-radius:3px;
     background:linear-gradient(#eef1f1,#b9c4c5);
 }
-.k3-page .k3-printer-column .printer-slot { top:1px; height:5px; background:#30393c; }
-.k3-page .k3-printer-column .ecg-paper { top:4px; }
+.k3-page .k3-printer-column .printer-slot { top:4px; height:6px; background:#30393c; }
+.k3-page .k3-printer-column .ecg-paper { top:8px; bottom:auto; height:clamp(26px,calc(4.2cqi - 2px),50px); }
 .k3-page .k3-print-column .k3-print-key {
     width:clamp(72px,52cqi,120px); height:clamp(18px,12cqi,30px); min-height:clamp(18px,12cqi,30px);
     padding:0 clamp(3px,2cqi,6px);
