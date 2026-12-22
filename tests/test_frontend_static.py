@@ -16,7 +16,7 @@ TEMPLATE_DIR = SERVER_DIR / "templates"
 ALLOWED_HOSTS = {"cdn.jsdelivr.net", "cdn.socket.io", "unpkg.com"}
 
 # Bekannter Mangel: Lucide wird ohne feste Version geladen.
-# Auf lokal/alle-aenderungen ist die Version festgelegt; dann kann der Eintrag entfallen.
+# Der Eintrag kann entfallen, sobald die Version festgelegt ist.
 KNOWN_UNPINNED = {"https://unpkg.com/lucide@latest"}
 
 # Seite: (Template, Pfad). {sid} steht für eine frisch angelegte Sitzung.
@@ -175,8 +175,12 @@ def test_buttons_have_accessible_name(page):
     assert not unnamed, "Buttons ohne zugänglichen Namen:\n" + "\n".join(unnamed)
 
 
+def test_external_resources_are_recognised():
+    html = '<script src="https://a.example/x.js"></script><link href="/static/a.css" rel="stylesheet">'
+    assert external(PageParser(html).resources) == ["https://a.example/x.js"]
+
+
 def test_rendered_page_loads_only_allowed_hosts(page):
-    assert external(page[1].resources), "Keine externen Ressourcen erkannt"
     assert_allowed(page[1].resources, "Seite")
 
 
