@@ -103,6 +103,7 @@ Danach ist TAVIQ lokal unter `http://127.0.0.1:5000/` erreichbar.
 | Windows: Microsoft Edge WebView2 Runtime; macOS: integrierte WebKit-WebView | Internetverbindung für die Ersteinrichtung |
 | TCP-Port 5000 verfügbar | Windows: Python Launcher (`py`); macOS: `python3.12` |
 
+Im laufenden Betrieb benötigt TAVIQ kein Internet, ein lokales Netz genügt.
 Für weitere Geräte müssen alle Geräte im selben WLAN oder LAN sein. Auf dem
 Dozenten-PC muss eingehender Netzwerkverkehr für TCP-Port **5000** im privaten
 Netzwerk erlaubt sein. Die benötigte Adresse wird auf der TAVIQ-Startseite

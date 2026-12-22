@@ -900,9 +900,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 {% block scripts %}
 <!-- SOCKET.IO -->
-<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"
-        integrity="sha384-2huaZvOR9iDzHqslqwpR87isEmrfxqyWOF7hr7BY6KG0+hVKLoEXMPUJw3ynWuhO"
-        crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='vendor/socket.io/socket.io.min.js') }}"></script>
 
 <!-- AUDIO UND EKG ZUERST INITIALISIEREN -->
 <script src="{{ url_for('static', filename='js/session.js') }}"></script>

@@ -46,17 +46,33 @@
     </p>
 
     <h2 style="font-size:1.25rem;font-weight:750;margin:28px 0 12px;" data-i18n-key="licenses.section.browserLibraries">Browserbibliotheken</h2>
+    <p class="licenses-intro" data-i18n-key="licenses.browser.notice">Diese Bibliotheken werden mit TAVIQ ausgeliefert und behalten ihre eigene Lizenz. Die Lizenz von TAVIQ gilt für sie nicht.</p>
     <article class="license-card">
         <h2>Bootstrap 5.3.8</h2>
-        <div class="license-meta" data-i18n-key="licenses.browser.bootstrapDescription">CSS-Framework und JavaScript-Komponenten · MIT License</div>
-        <a href="https://github.com/twbs/bootstrap/blob/v5.3.8/LICENSE"
-           target="_blank" rel="noopener noreferrer" data-i18n-key="licenses.browser.bootstrapLicenseLink">Lizenztext von Bootstrap</a>
+        <div class="license-meta" data-i18n-key="licenses.browser.bootstrapDescription">Auszug aus dem CSS-Framework · MIT License</div>
+        <details>
+            <summary data-i18n-key="licenses.details.licenseText">Lizenztext</summary>
+            <pre class="license-text" data-no-translate="true"
+                 data-license-url="{{ url_for('static', filename='vendor/bootstrap/LICENSE.txt') }}"></pre>
+        </details>
     </article>
     <article class="license-card">
-        <h2>Lucide</h2>
-        <div class="license-meta" data-i18n-key="licenses.browser.lucideDescription">Icon-Bibliothek (Version 1.95.0, Einbindung über unpkg.com) · ISC License</div>
-        <a href="https://github.com/lucide-icons/lucide/blob/main/LICENSE"
-           target="_blank" rel="noopener noreferrer" data-i18n-key="licenses.browser.lucideLicenseLink">Lizenztext von Lucide</a>
+        <h2>Lucide 1.95.0</h2>
+        <div class="license-meta" data-i18n-key="licenses.browser.lucideDescription">Auszug aus der Symbolbibliothek · ISC License, einzelne Symbole aus Feather: MIT License</div>
+        <details>
+            <summary data-i18n-key="licenses.details.licenseText">Lizenztext</summary>
+            <pre class="license-text" data-no-translate="true"
+                 data-license-url="{{ url_for('static', filename='vendor/lucide/LICENSE.txt') }}"></pre>
+        </details>
+    </article>
+    <article class="license-card">
+        <h2>Socket.IO 4.7.5</h2>
+        <div class="license-meta" data-i18n-key="licenses.browser.socketIoDescription">Verbindung zwischen Dozentensteuerung und Monitor · MIT License</div>
+        <details>
+            <summary data-i18n-key="licenses.details.licenseText">Lizenztext</summary>
+            <pre class="license-text" data-no-translate="true"
+                 data-license-url="{{ url_for('static', filename='vendor/socket.io/LICENSE.txt') }}"></pre>
+        </details>
     </article>
 
     <h2 style="font-size:1.25rem;font-weight:750;margin:28px 0 12px;" data-i18n-key="licenses.section.pythonLibraries">Python-Bibliotheken</h2>
@@ -183,6 +199,16 @@
             }
             list.append(card);
         }
+    }
+
+    for (const element of document.querySelectorAll("[data-license-url]")) {
+        fetch(element.dataset.licenseUrl)
+            .then(response => {
+                if (!response.ok) throw new Error(`Lizenztext fehlt: ${response.url}`);
+                return response.text();
+            })
+            .then(text => { element.textContent = text; })
+            .catch(error => console.error(error));
     }
 
     fetch("{{ url_for('static', filename='data/third_party_licenses.json') }}")

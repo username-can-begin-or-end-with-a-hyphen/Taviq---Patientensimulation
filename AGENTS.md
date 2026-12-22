@@ -19,6 +19,7 @@ Regeln für Beiträge: [CONTRIBUTING.md](CONTRIBUTING.md), Sicherheitsmeldungen:
 | Rollentoken, Heartbeat, Verlassen | `js/session.js` |
 | Auswertung | `templates/auswertung.html`, `js/auswertung.js` |
 | Gemeinsames Design inklusive Dunkelmodus (nicht auf Monitor und Auswertung) | `css/taviq-design.css` |
+| Bootstrap, Lucide, Socket.IO (lokal, erzeugt) | `static/vendor/`, nur über `tools/update_vendor.py` ändern |
 | Übersetzungen | `static/locales/`, Regeln in `docs/LOCALIZATION.md` |
 
 `templates/`, `js/` und `css/` liegen unter `flask-server/` beziehungsweise
@@ -43,6 +44,8 @@ Regeln für Beiträge: [CONTRIBUTING.md](CONTRIBUTING.md), Sicherheitsmeldungen:
 - Nutzereingaben im Browser nur mit `textContent` oder `escapeHTML` ausgeben.
 - Sichtbare Texte brauchen einen Schlüssel in `de.json` und `en.json`, danach
   `python tools/update_locale_lock.py` ausführen.
+- Nichts von fremden Servern laden. Nach neuen Lucide-Symbolen oder
+  Bootstrap-Klassen `python tools/update_vendor.py` ausführen.
 - Änderungen an `lb15.js` und `lb15.css` immer an LB15 **und** K3 prüfen.
 
 ## Prüfen

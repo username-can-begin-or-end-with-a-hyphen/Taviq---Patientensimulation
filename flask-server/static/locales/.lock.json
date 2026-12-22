@@ -589,10 +589,8 @@
     "instructor.status.timeControl": "7f1cc898c7f67a5ec4c79a3f00520c94c18ed421f91bde3e92c3e7b6f61538bd",
     "instructor.status.ventricle": "bc1c6bf42ea30c9cc332fd453de6fae8647d24da382cf1557e0090a566a80764",
     "instructor.status.vitalsTransferProgress": "8fecb0b92663945f5a4048fad38a379ec5321d06f4e794be83dcbcd523f18515",
-    "licenses.browser.bootstrapDescription": "e1a490d67004ae398baa88d42c52c45a906800cfbcccff03bd661e2a27ae6bc5",
-    "licenses.browser.bootstrapLicenseLink": "26af6fba8be700df814b43a393ab27946e140f48a4de2f78bf1b4ba368de9f6d",
-    "licenses.browser.lucideDescription": "9f0eda5c969d1a4fc209f309ec971e44f7b4a3722026d7ca490a97ff91da086f",
-    "licenses.browser.lucideLicenseLink": "f1bd32b0c3c17c875aa6bbe9c2f2fe6554be46b0b9cdd37d60870d8d1a5958fd",
+    "licenses.browser.bootstrapDescription": "14ed12ed8912da4dba32eb3b4fc3852bd7a7217f9eb92b82a27777e58144ec74",
+    "licenses.browser.lucideDescription": "dafc6e20f1599f74b93efdae7d5df2101d21ddb6f0dda97f2060897031c65bf8",
     "licenses.details.licenseText": "064fdb592b589376184a67147994609ebddca88b35a095b8f3965bfd706f3a03",
     "licenses.details.noticeLabel": "dfb14fbb9e7d095209ec4cfd621069437bf9c442ff9de9d4ce889781bd0fefcf",
     "licenses.errors.indexUnavailable": "bfd19b54bacc9004ded1ebdd5bcb2f65f5d4aca35fcacf85935775576bc7b06c",
@@ -1201,7 +1199,9 @@
     "versionHistory.release10.scenarioFeatureItem1": "e4bb47f37f897233dcecaa7a3facce599e06fd8ae39e3e5790de68dea8eba4e7",
     "versionHistory.release10.scenarioFeatureItem2": "b8f49b4801f6b7435ca1122883efa171bad7095d964c8509afae115d18b3d6ce",
     "versionHistory.release10.scenarioFeatureTitle": "124717727c5bad726a849bd249cba858b0173cf4db9d86dfb3b8663d78d215c6",
-    "versionHistory.release10.versionTitle": "ee33e7e3108e98cb9543de275baaee9add61ae07fdbad40db1fac6b55c0ce53c"
+    "versionHistory.release10.versionTitle": "ee33e7e3108e98cb9543de275baaee9add61ae07fdbad40db1fac6b55c0ce53c",
+    "licenses.browser.notice": "7b5129f117428e2826ff2406212250b12c585b6e63afcf24c937b9374f5035be",
+    "licenses.browser.socketIoDescription": "cd4dad677aec95d36f9588d8cd928d9f50295cc5a1a552db7d4473289cf34e29"
   },
   "locales": {
     "de": {
@@ -1794,10 +1794,8 @@
         "instructor.status.timeControl": "7f1cc898c7f67a5ec4c79a3f00520c94c18ed421f91bde3e92c3e7b6f61538bd",
         "instructor.status.ventricle": "bc1c6bf42ea30c9cc332fd453de6fae8647d24da382cf1557e0090a566a80764",
         "instructor.status.vitalsTransferProgress": "8fecb0b92663945f5a4048fad38a379ec5321d06f4e794be83dcbcd523f18515",
-        "licenses.browser.bootstrapDescription": "e1a490d67004ae398baa88d42c52c45a906800cfbcccff03bd661e2a27ae6bc5",
-        "licenses.browser.bootstrapLicenseLink": "26af6fba8be700df814b43a393ab27946e140f48a4de2f78bf1b4ba368de9f6d",
-        "licenses.browser.lucideDescription": "9f0eda5c969d1a4fc209f309ec971e44f7b4a3722026d7ca490a97ff91da086f",
-        "licenses.browser.lucideLicenseLink": "f1bd32b0c3c17c875aa6bbe9c2f2fe6554be46b0b9cdd37d60870d8d1a5958fd",
+        "licenses.browser.bootstrapDescription": "14ed12ed8912da4dba32eb3b4fc3852bd7a7217f9eb92b82a27777e58144ec74",
+        "licenses.browser.lucideDescription": "dafc6e20f1599f74b93efdae7d5df2101d21ddb6f0dda97f2060897031c65bf8",
         "licenses.details.licenseText": "064fdb592b589376184a67147994609ebddca88b35a095b8f3965bfd706f3a03",
         "licenses.details.noticeLabel": "dfb14fbb9e7d095209ec4cfd621069437bf9c442ff9de9d4ce889781bd0fefcf",
         "licenses.errors.indexUnavailable": "bfd19b54bacc9004ded1ebdd5bcb2f65f5d4aca35fcacf85935775576bc7b06c",
@@ -2406,7 +2404,9 @@
         "versionHistory.release10.scenarioFeatureItem1": "e4bb47f37f897233dcecaa7a3facce599e06fd8ae39e3e5790de68dea8eba4e7",
         "versionHistory.release10.scenarioFeatureItem2": "b8f49b4801f6b7435ca1122883efa171bad7095d964c8509afae115d18b3d6ce",
         "versionHistory.release10.scenarioFeatureTitle": "124717727c5bad726a849bd249cba858b0173cf4db9d86dfb3b8663d78d215c6",
-        "versionHistory.release10.versionTitle": "ee33e7e3108e98cb9543de275baaee9add61ae07fdbad40db1fac6b55c0ce53c"
+        "versionHistory.release10.versionTitle": "ee33e7e3108e98cb9543de275baaee9add61ae07fdbad40db1fac6b55c0ce53c",
+        "licenses.browser.notice": "7b5129f117428e2826ff2406212250b12c585b6e63afcf24c937b9374f5035be",
+        "licenses.browser.socketIoDescription": "cd4dad677aec95d36f9588d8cd928d9f50295cc5a1a552db7d4473289cf34e29"
       },
       "contentHashes": {
         "caseTemplates.content.albumCoverFor": "f1ddbb98344aa0df659bbc2f77592bb918ed26e1d955f11270c4bbd41cf93224",
@@ -2997,10 +2997,8 @@
         "instructor.status.timeControl": "af7e1faae68c70c702386d7c2a76aed8fc376cfd00c60889057d529734589254",
         "instructor.status.ventricle": "adf8116a60564e64e129b4aa5e240f48f8a87ba8f9c62b20cb2dcf6b96939576",
         "instructor.status.vitalsTransferProgress": "798c72a2ab923cd280db4c50ca1558b6e025021fe86b543be48a1d604cf9b8a2",
-        "licenses.browser.bootstrapDescription": "905f1cb6ec0df0fb5ba4aef7308c469c9ccc0d4b4b6b41d8b4bc3aeeac27bfd9",
-        "licenses.browser.bootstrapLicenseLink": "1484283c71f195b57c94ef91a9027d9ae85504aaca785b9cee8b15f472a549a1",
-        "licenses.browser.lucideDescription": "361e290900b22a80bed7a08f54d151a8c0510d709222fd462ebe6882fcf0ad73",
-        "licenses.browser.lucideLicenseLink": "69297f4f35e644e3dc4193a53e5168c850a4e18e3d650d5c258c4b1eb8742ebf",
+        "licenses.browser.bootstrapDescription": "ec90162725101f83fa2f0cb1e7e849d078bbd0254377def7a310846ecb3756f2",
+        "licenses.browser.lucideDescription": "30df50f4e4357825f42171ef6d911600a77fa990d761bb2d44b27ece11fc5eb6",
         "licenses.details.licenseText": "bd69a5745e0e8b17c136496ea37c594f373189ea7286f7f1ed5ba4c13656a883",
         "licenses.details.noticeLabel": "dfb14fbb9e7d095209ec4cfd621069437bf9c442ff9de9d4ce889781bd0fefcf",
         "licenses.errors.indexUnavailable": "a750f5a43737274f93655a2e8cafcf250052714f0e0bf8305baf9e9ab5db4a22",
@@ -3609,7 +3607,9 @@
         "versionHistory.release10.scenarioFeatureItem1": "4d1dda144c064da2b09db6e27bff3803b98e2bf7f54f706dfe14ac6d9605f6d7",
         "versionHistory.release10.scenarioFeatureItem2": "7719ddad4ff05c3e3629098e63332aaf7b76a6377d5b9af1beaa7f3a58498c98",
         "versionHistory.release10.scenarioFeatureTitle": "497e60399a027219d2309274d91f0b8271ce145af742119414e324e91306132d",
-        "versionHistory.release10.versionTitle": "ee33e7e3108e98cb9543de275baaee9add61ae07fdbad40db1fac6b55c0ce53c"
+        "versionHistory.release10.versionTitle": "ee33e7e3108e98cb9543de275baaee9add61ae07fdbad40db1fac6b55c0ce53c",
+        "licenses.browser.notice": "8ba565862dae171a3f54ac063705ba8fff2987dc91c7e8f1f2335bca2b8ce385",
+        "licenses.browser.socketIoDescription": "e6eef272fb1e27e5fb91a05dacc54c63794ab4de1c45b8eff83a54d31c7d5716"
       }
     }
   }

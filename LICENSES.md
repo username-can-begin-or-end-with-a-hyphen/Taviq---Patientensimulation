@@ -4,6 +4,20 @@ Die Lizenzübersicht in TAVIQ wird aus der tatsächlich installierten Laufzeitum
 generiert. Dadurch werden auch transitive Abhängigkeiten erfasst, nicht nur die direkt
 in `requirements.txt` aufgeführten Pakete.
 
+## Browserbibliotheken
+
+Bootstrap (Auszug), Lucide (Auszug) und Socket.IO liegen mit ihren vollständigen
+Lizenztexten unter `flask-server/static/vendor/`. TAVIQ lädt im Betrieb nichts von
+fremden Servern. Die Bibliotheken behalten ihre eigene Lizenz (MIT, ISC).
+
+```powershell
+python tools/update_vendor.py
+```
+
+Das Skript lädt die festgelegten Versionen, prüft ihre SHA-256-Prüfsummen und übernimmt
+nur verwendete Symbole und CSS-Regeln. Es muss nach neuen Lucide-Symbolen oder
+Bootstrap-Klassen erneut ausgeführt werden. `tests/test_vendor.py` meldet fehlende Symbole.
+
 ## Manuell aktualisieren
 
 Im aktivierten Projekt-Environment aus dem Projekt-Hauptverzeichnis:
